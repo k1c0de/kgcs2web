@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaktus Garden CS2</title>
+    <style>
+        :root {
+            --bg-color: #0d0f13;
+            --card-bg: rgba(20, 24, 31, 0.88);
+            --accent: #de9b35;
+            --accent-hover: #f3ae42;
+            --discord: #5865F2;
+            --discord-hover: #4752C4;
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --online: #22c55e;
+            --offline: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .map-bg {
+            position: fixed;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: blur(6px) brightness(0.32);
+            transform: scale(1.05);
+            z-index: -1;
+            transition: background-image 0.8s ease-in-out;
+        }
+        .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 16px; }
+        .card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 32px 26px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--text-muted); }
+        .dot.online { background-color: var(--online); box-shadow: 0 0 8px var(--online); }
+        .dot.offline { background-color: var(--offline); }
+        h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+        .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 22px; }
+        .server-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .stat-box span { display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 4px; }
+        .stat-box strong { font-size: 1.15rem; color: var(--text-main); }
+        .players-section {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+        .players-header { font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 10px; }
+        .players-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 110px; overflow-y: auto; }
+        .player-tag { background: rgba(255, 255, 255, 0.08); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; color: #e5e7eb; }
+        .empty-players { font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+        .ip-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 12, 16, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            color: #d1d5db;
+        }
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+        .actions { display: flex; flex-direction: column; gap: 10px; }
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+        .btn-play { background-color: var(--accent); color: #111; }
+        .btn-play:hover { background-color: var(--accent-hover); }
+        .btn-discord { background-color: var(--discord); color: #fff; }
+        .btn-discord:hover { background-color: var(--discord-hover); }
+        .rules-card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 22px 26px;
+            text-align: left;
+        }
+        .rules-card h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--accent); }
+        .rules-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: #d1d5db; margin-bottom: 18px; }
+        .rules-list li::before { content: "•"; color: var(--accent); font-weight: bold; display: inline-block; width: 1em; }
+        .commands-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .cmd-item { background: rgba(0, 0, 0, 0.35); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; }
+        .cmd-item code { color: var(--accent); font-weight: bold; font-family: monospace; }
+        @media (max-width: 480px) { .commands-grid { grid-template-columns: 1fr; } }
+    details.accordion {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            text-align: left;
+            transition: border-color 0.2s;
+        }
+        details.accordion[open] {
+            border-color: rgba(222, 155, 53, 0.4);
+        }
+        details.accordion summary {
+            padding: 18px 24px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+        details.accordion summary::-webkit-details-marker {
+            display: none;
+        }
+        details.accordion summary::after {
+            content: "▼";
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            transition: transform 0.25s ease;
+        }
+        details.accordion[open] summary::after {
+            transform: rotate(180deg);
+            color: var(--accent);
+        }
+        .accordion-content {
+            padding: 0 24px 22px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 16px;
+        }
+        .accordion-content .rules-list {
+            margin-bottom: 0;
+        }
+
+</style>
+</head>
+<body>
+    <div class="map-bg" id="map-bg"></div>
+    <div class="container">
+        <div class="card">
+            <div class="badge">
+                <div class="dot" id="status-dot"></div>
+                <span id="status-text">Łączenie z serwerem...</span>
+            </div>
+            <h1 id="server-name">Kaktus Garden CS2</h1>
+            <p class="subtitle" id="server-desc">Serwer społecznościowy PIERDOLENIE (Discord) by kaktuz.</p>
+            <div class="server-stats">
+                <div class="stat-box"><span>Aktualna mapa</span><strong id="map-name">-</strong></div>
+                <div class="stat-box"><span>Gracze online</span><strong id="player-count">- / -</strong></div>
+            </div>
+            <div class="players-section">
+                <div class="players-header"><span>Gracze na serwerze</span></div>
+                <div class="players-list" id="players-list"><span class="empty-players">Pobieranie listy graczy...</span></div>
+            </div>
+            <div class="ip-box">
+                <span id="ip-display">connect 51.83.172.143:23584</span>
+                <button class="copy-btn" onclick="copyIP()" id="copy-btn">Kopiuj</button>
+            </div>
+            <div class="actions">
+                <a href="steam://connect/51.83.172.143:23584" id="join-link" class="btn btn-play">▶ Połącz z serwerem (CS2)</a>
+                <a href="https://discord.gg/CfTjUSERpq" id="discord-link" target="_blank" rel="noopener" class="btn btn-discord">Dołącz na nasz Discord</a>
+            </div>
+        </div>
+        <details class="accordion">
+            <summary>📜 Regulamin serwera</summary>
+            <div class="accordion-content">
+                <ul class="rules-list" id="rules-list">
+                    <li>Zakaz używania jakichkolwiek wspomagaczy (cheatów, skryptów).</li>
+                    <li>Zachowujemy kulturę osobistą – brak toksyczności i obrażania innych.</li>
+                    <li>Po wejściu na serwer wpisz .ready, aby rozpocząć mecz.</li>
+                    <li>Zakaz celowego utrudniania gry własnej drużynie (griefing).</li>
+                    <li>Decyzje administracji na serwerze i Discordzie są ostateczne.</li>
+                </ul>
+            </div>
+        </details>
+
+        <details class="accordion">
+            <summary>⌨️ Przydatne komendy</summary>
+            <div class="accordion-content">
+                <div class="commands-grid">
+                    <div class="cmd-item"><code>.ready</code> — gotowość do meczu</div>
+                    <div class="cmd-item"><code>.unready</code> — cofnięcie gotowości</div>
+                    <div class="cmd-item"><code>.pause | .p</code> — pauza taktyczna</div>
+                    <div class="cmd-item"><code>.stay / !switch</code> — wybór strony</div>
+                </div>
+            </div>
+        </details>
+    </div>
+    <script>
+        var CONFIG = {
+            serverName: "Kaktus Garden CS2",
+            description: "Serwer społeczności PIERDOLENIE",
+            ip: "51.83.172.143",
+            port: "23584",
+            discordInvite: "https://discord.gg/CfTjUSERpq",
+            defaultMap: "de_mirage",
+            rules: [
+                "Zakaz używania jakichkolwiek wspomagaczy (cheatów, skryptów).",
+                "Zachowujemy kulturę osobistą – brak toksyczności i obrażania innych.",
+                "Po wejściu na serwer wpisz !ready, aby rozpocząć mecz.",
+                "Zakaz celowego utrudniania gry własnej drużynie (griefing).",
+                "Decyzje administracji na serwerze i Discordzie są ostateczne.",
+		"Coś nie pasuje? Uderzaj do HA (na discordzie) - @k4ktuzielomy "
+            ]
+        };
+
+        var PROTO = "https" + "://";
+        var IMG_HOST = PROTO + "raw.githubusercontent" + ".com";
+        var IMG_PATH = "/SteamDatabase/GameTracking-CS2/master/game/csgo/pak01_dir/panorama/images/map_icons/screenshots/1080p/";
+        var KNOWN_MAPS = ["de_mirage", "de_inferno", "de_dust2", "de_nuke", "de_overpass", "de_ancient", "de_anubis", "de_vertigo", "de_train"];
+
+        var fullAddress = CONFIG.ip + ":" + CONFIG.port;
+        document.title = CONFIG.serverName;
+        document.getElementById("server-name").textContent = CONFIG.serverName;
+        document.getElementById("server-desc").textContent = CONFIG.description;
+        document.getElementById("ip-display").textContent = "connect " + fullAddress;
+        document.getElementById("join-link").href = "steam://connect/" + fullAddress;
+        document.getElementById("discord-link").href = CONFIG.discordInvite;
+
+        var rulesListEl = document.getElementById("rules-list");
+        for (var i = 0; i < CONFIG.rules.length; i++) {
+            var li = document.createElement("li");
+            li.textContent = CONFIG.rules[i];
+            rulesListEl.appendChild(li);
+        }
+
+        function setMapBackground(mapName) {
+            var cleanMap = mapName.toLowerCase().trim();
+            var targetMap = KNOWN_MAPS.indexOf(cleanMap) !== -1 ? cleanMap : CONFIG.defaultMap;
+            var bgUrl = IMG_HOST + IMG_PATH + targetMap + "_png.png";
+            document.getElementById("map-bg").style.backgroundImage = "url('" + bgUrl + "')";
+        }
+
+        setMapBackground(CONFIG.defaultMap);
+
+        function copyIP() {
+            navigator.clipboard.writeText("connect " + fullAddress);
+            var btn = document.getElementById("copy-btn");
+            btn.textContent = "Skopiowano!";
+            setTimeout(function() { btn.textContent = "Kopiuj"; }, 2000);
+        }
+
+    async function fetchServerStatus() {
+            var playersContainer = document.getElementById("players-list");
+            // WKLEJ PONIŻEJ SWÓJ LINK DO API JSON OD DOSTAWCY
+            var API_URL = "https://serverproject.net/panel/api/public/service/1XAE4J0lboVmcSrzPgxMc00dg/query";
+
+            try {
+                var res = await fetch(API_URL);
+                var data = await res.json();
+
+                if (data && data.gq_online === true) {
+                    document.getElementById("status-dot").className = "dot online";
+                    document.getElementById("status-text").textContent = "Serwer Online";
+
+                    var currentMap = data.gq_mapname || data.map || CONFIG.defaultMap;
+                    document.getElementById("map-name").textContent = currentMap;
+                    setMapBackground(currentMap);
+
+                    var numPlayers = data.gq_numplayers !== undefined ? data.gq_numplayers : (data.num_players || 0);
+                    var maxPlayers = data.gq_maxplayers || data.max_players || 12;
+                    document.getElementById("player-count").textContent = numPlayers + " / " + maxPlayers;
+
+                    var players = Array.isArray(data.players) ? data.players : [];
+                    playersContainer.innerHTML = "";
+
+                    if (players.length > 0) {
+                        for (var j = 0; j < players.length; j++) {
+                            var p = players[j];
+                            var nick = typeof p === "string" ? p : (p.gq_name || p.name || "Gracz");
+                            if (nick.trim() !== "") {
+                                var tag = document.createElement("span");
+                                tag.className = "player-tag";
+                                tag.textContent = nick;
+                                playersContainer.appendChild(tag);
+                            }
+                        }
+                    } else {
+                        playersContainer.innerHTML = '<span class="empty-players">Aktualnie brak graczy na serwerze. Bądź pierwszy!</span>';
+                    }
+                } else {
+                    throw new Error("Serwer offline");
+                }
+            } catch (error) {
+                document.getElementById("status-dot").className = "dot offline";
+                document.getElementById("status-text").textContent = "Serwer Offline lub błąd API";
+                document.getElementById("map-name").textContent = CONFIG.defaultMap;
+                document.getElementById("player-count").textContent = "0 / 12";
+                playersContainer.innerHTML = '<span class="empty-players">Nie udało się pobrać listy graczy.</span>';
+            }
+        }
+
+        fetchServerStatus();
+    </script>
+</body>
+</html>
