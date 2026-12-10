@@ -199,6 +199,96 @@
         </div>
     </div>
 </details>
+<details class="accordion">
+    <summary>🏆 Statystyki graczy (.top)</summary>
+    <div class="accordion-content">
+        <input type="text" id="stats-search" class="stats-search" placeholder="🔍 Szukaj gracza po nicku...">
+        <div id="stats-table-container" class="stats-table-wrap">
+            <p class="empty-players">Ładowanie rankingu...</p>
+        </div>
+    </div>
+</details>
+
+<script>
+(function() {
+    let playersData = [];
+
+    async function fetchStats() {
+        const container = document.getElementById('stats-table-container');
+        try {
+            const res = await fetch('stats.json?t=' + Date.now());
+            if (!res.ok) throw new Error('Brak pliku');
+            const json = await res.json();
+
+            playersData = Object.entries(json.players || {}).map(([steamId, stats]) => ({
+                steamId,
+                ...stats
+            }));
+
+            playersData.sort((a, b) => b.kills - a.kills);
+            renderStats(playersData);
+        } catch (err) {
+            container.innerHTML = '<p class="empty-players">Brak danych statystyk (czekam na plik stats.json).</p>';
+        }
+    }
+
+    function renderStats(list) {
+        const container = document.getElementById('stats-table-container');
+        if (!list.length) {
+            container.innerHTML = '<p class="empty-players">Nie znaleziono graczy.</p>';
+            return;
+        }
+
+        let html = `
+            <table class="stats-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Gracz</th>
+                        <th>K</th>
+                        <th>D</th>
+                        <th>K/D</th>
+                        <th>HS%</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        list.forEach((p, i) => {
+            const rank = i + 1;
+            const rankClass = rank <= 3 ? `rank-${rank}` : '';
+            const kd = p.deaths > 0 ? (p.kills / p.deaths).toFixed(2) : p.kills.toFixed(2);
+            const hs = p.kills > 0 ? Math.round((p.headshots / p.kills) * 100) : 0;
+            const safeName = (p.name || 'Nieznany').replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+            html += `
+                <tr>
+                    <td class="${rankClass}">${rank}</td>
+                    <td>
+                        <a href="https://steamcommunity.com{p.steamId}" target="_blank" rel="noopener" class="stats-player-link">
+                            ${safeName}
+                        </a>
+                    </td>
+                    <td><strong style="color: var(--accent);">${p.kills}</strong></td>
+                    <td>${p.deaths}</td>
+                    <td>${kd}</td>
+                    <td>${hs}%</td>
+                </tr>
+            `;
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    }
+
+    document.getElementById('stats-search').addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        renderStats(playersData.filter(p => (p.name || '').toLowerCase().includes(q)));
+    });
+
+    fetchStats();
+})();
+</script>
     <script>
         var CONFIG = {
             serverName: "Kaktus Garden CS2",

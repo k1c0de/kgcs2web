@@ -492,3 +492,65 @@ details.accordion[open] summary::after {
         flex: 1;
     }
 }
+/* Statystyki graczy (.top) */
+.stats-search {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    margin-bottom: 12px;
+}
+
+.stats-search:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.stats-table-wrap {
+    overflow-x: auto;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    text-align: left;
+}
+
+.stats-table th {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 8px 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stats-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #e5e7eb;
+}
+
+.stats-table tr:hover td {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.stats-player-link {
+    color: var(--text-main);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.stats-player-link:hover {
+    color: var(--accent);
+}
+
+.rank-1 { color: #ffd700 !important; font-weight: 800; }
+.rank-2 { color: #c0c0c0 !important; font-weight: 800; }
+.rank-3 { color: #cd7f32 !important; font-weight: 800; }
