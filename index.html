@@ -201,7 +201,7 @@
     </div>
 </details>
 <details class="accordion">
-   <summary>🏆 Statystyki graczy (.top)</summary>
+  <summary>🏆 Statystyki graczy (.top)</summary>
     <div class="accordion-content">
         <input type="text" id="stats-search" class="stats-search" placeholder="🔍 Szukaj gracza po nicku...">
         <div id="stats-table-container" class="stats-table-wrap">
@@ -233,17 +233,17 @@
         }
     }
 
-  function formatLastSeen(value) {
-        if (!value) return '-';
-        const date = new Date(typeof value === 'number' && value < 1e12 ? value * 1000 : value);
-        if (isNaN(date)) return String(value).replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-        return date.toLocaleDateString('pl-PL', {
-            day: '2-digit',
-            month: '2-digit',
-            year: '2-digit'
-        });
-    }
+    function formatLastSeen(value) {
+        if (!value) return 'Brak danych';
+        if (typeof value === 'number') {
+            const ms = value < 1e12 ? value * 1000 : value;
+            return new Date(ms).toLocaleString('pl-PL', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
         }
         return String(value).replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
