@@ -261,12 +261,13 @@
             const kd = p.deaths > 0 ? (p.kills / p.deaths).toFixed(2) : p.kills.toFixed(2);
             const hs = p.kills > 0 ? Math.round((p.headshots / p.kills) * 100) : 0;
             const safeName = (p.name || 'Nieznany').replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const steamUrl = ['https://steamcommunity.com', 'profiles', p.steamId].join('/');
 
             html += `
                 <tr>
                     <td class="${rankClass}">${rank}</td>
                     <td>
-                        <a href="https://steamcommunity.com{p.steamId}" target="_blank" rel="noopener" class="stats-player-link">
+                        <a href="${steamUrl}" target="_blank" rel="noopener" class="stats-player-link">
                             ${safeName}
                         </a>
                     </td>
@@ -276,6 +277,8 @@
                     <td>${hs}%</td>
                 </tr>
             `;
+
+
         });
 
         html += '</tbody></table>';
