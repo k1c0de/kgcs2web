@@ -201,7 +201,7 @@
     </div>
 </details>
 <details class="accordion">
-    <summary>🏆 Statystyki graczy (.top)</summary>
+   <summary>🏆 Statystyki graczy (.top)</summary>
     <div class="accordion-content">
         <input type="text" id="stats-search" class="stats-search" placeholder="🔍 Szukaj gracza po nicku...">
         <div id="stats-table-container" class="stats-table-wrap">
@@ -233,6 +233,21 @@
         }
     }
 
+    function formatLastSeen(value) {
+        if (!value) return 'Brak danych';
+        if (typeof value === 'number') {
+            const ms = value < 1e12 ? value * 1000 : value;
+            return new Date(ms).toLocaleString('pl-PL', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        return String(value).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
     function renderStats(list) {
         const container = document.getElementById('stats-table-container');
         if (!list.length) {
@@ -250,6 +265,7 @@
                         <th>D</th>
                         <th>K/D</th>
                         <th>HS%</th>
+                        <th>Ostatnio widziany</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -262,6 +278,7 @@
             const hs = p.kills > 0 ? Math.round((p.headshots / p.kills) * 100) : 0;
             const safeName = (p.name || 'Nieznany').replace(/</g, "&lt;").replace(/>/g, "&gt;");
             const steamUrl = ['https://steamcommunity.com', 'profiles', p.steamId].join('/');
+            const lastSeen = formatLastSeen(p.last_seen);
 
             html += `
                 <tr>
@@ -275,10 +292,9 @@
                     <td>${p.deaths}</td>
                     <td>${kd}</td>
                     <td>${hs}%</td>
+                    <td>${lastSeen}</td>
                 </tr>
             `;
-
-
         });
 
         html += '</tbody></table>';
@@ -293,6 +309,7 @@
     fetchStats();
 })();
 </script>
+
     <script>
         var CONFIG = {
             serverName: "Kaktus Garden CS2",
