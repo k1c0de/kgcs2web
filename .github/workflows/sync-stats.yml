@@ -9,9 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Pobierz plik przez FTP
+         - name: Pobierz plik przez SFTP/FTP
         run: |
-          curl -s "ftp://${{ secrets.FTP_HOST }}/game/csgo/readyup/plugins/community/stats.json" \
+          curl -v -k "sftp://${{ secrets.FTP_HOST }}/game/csgo/readyup/plugins/community/stats.json" \
                --user "${{ secrets.FTP_USER }}:${{ secrets.FTP_PASS }}" \
                -o stats.json
       - name: Zapisz na GitHubie
