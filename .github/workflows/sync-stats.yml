@@ -11,7 +11,7 @@ jobs:
   fetch-stats:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Pobierz plik przez FTP
         run: |
           curl -s "ftp://${{ secrets.FTP_HOST }}/game/csgo/readyup/plugins/community/stats.json" \
