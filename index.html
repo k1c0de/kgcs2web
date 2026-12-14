@@ -267,10 +267,7 @@ function formatLastSeen(value) {
     });
 }
 
-        return String(value).replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    function renderStats(list) {
+      function renderStats(list) {
         const container = document.getElementById('stats-table-container');
         if (!list.length) {
             container.innerHTML = '<p class="empty-players">Nie znaleziono graczy.</p>';
