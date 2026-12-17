@@ -554,3 +554,105 @@ details.accordion[open] summary::after {
 .rank-1 { color: #ffd700 !important; font-weight: 800; }
 .rank-2 { color: #c0c0c0 !important; font-weight: 800; }
 .rank-3 { color: #cd7f32 !important; font-weight: 800; }
+
+/* === BANER SERWERA CS2 === */
+#cs2-widget-container .cs2-banner {
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: linear-gradient(135deg, #141820 0%, #1e2532 100%);
+  border: 1px solid #2e3846;
+  border-left: 4px solid #e69d24;
+  border-radius: 8px;
+  padding: 16px 22px;
+  max-width: 100%;
+  color: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+#cs2-widget-container .cs2-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#cs2-widget-container .cs2-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#cs2-widget-container .status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #2ecc71;
+  box-shadow: 0 0 8px #2ecc71;
+  flex-shrink: 0;
+}
+
+#cs2-widget-container .status-dot.offline {
+  background-color: #e74c3c;
+  box-shadow: 0 0 8px #e74c3c;
+}
+
+#cs2-widget-container .cs2-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  color: #ffffff;
+}
+
+#cs2-widget-container .cs2-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.88rem;
+  color: #a0aab8;
+}
+
+#cs2-widget-container .cs2-meta strong {
+  color: #ffffff;
+}
+
+#cs2-widget-container .cs2-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#cs2-widget-container .btn-ip {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e2e8f0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: monospace;
+  font-size: 0.88rem;
+  transition: background 0.2s;
+}
+
+#cs2-widget-container .btn-ip:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+#cs2-widget-container .btn-join {
+  background: #e69d24;
+  color: #11141a;
+  text-decoration: none;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  transition: background 0.2s;
+}
+
+#cs2-widget-container .btn-join:hover {
+  background: #f3ac33;
+}
