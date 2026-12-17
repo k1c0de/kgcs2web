@@ -482,12 +482,21 @@ function formatLastSeen(value) {
             rulesListEl.appendChild(li);
         }
 
-        function setMapBackground(mapName) {
-            var cleanMap = mapName.toLowerCase().trim();
-            var targetMap = KNOWN_MAPS.indexOf(cleanMap) !== -1 ? cleanMap : CONFIG.defaultMap;
-            var bgUrl = IMG_HOST + IMG_PATH + targetMap + "_png.png";
-            document.getElementById("map-bg").style.backgroundImage = "url('" + bgUrl + "')";
-        }
+          function getMapBackground(mapName) {
+    if (!mapName) return '';
+    const cleanMapName = mapName.split('/').pop().toLowerCase();
+    const parts = [
+      'https:/',
+      'cdn.jsdelivr.net',
+      'gh',
+      'ghostcap-gaming',
+      'cs2-map-images@main',
+      'cs2',
+      cleanMapName + '.png'
+    ];
+    return parts.join('/');
+  }
+
 
         setMapBackground(CONFIG.defaultMap);
 
