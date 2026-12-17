@@ -18,7 +18,8 @@ jobs:
 
       - name: Pobranie danych z API ServerProject
         run: |
-          curl -s "https://serverproject.net" -o server-status.json
+          curl -s "https://serverproject.net/panel/api/public/service/1XAE4J0lboVmcSrzPgxMc00dg/query" -o server-status.json
+
 
       - name: Zapisanie zmian jeśli dane się zmieniły
         run: |
