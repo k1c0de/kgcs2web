@@ -1,0 +1,31 @@
+name: Aktualizacja statusu serwera CS2
+
+on:
+  schedule:
+    # Uruchamia się co 5 minut (minimalny interwał na GitHub Actions)
+    - cron: '*/5 * * * *'
+  workflow_dispatch: # Pozwala uruchomić ręcznie z zakładki Actions
+
+permissions:
+  contents: write
+
+jobs:
+  update-status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      - name: Pobranie danych z API ServerProject
+        run: |
+          curl -s "https://serverproject.net" -o server-status.json
+
+      - name: Zapisanie zmian jeśli dane się zmieniły
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add server-status.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Aktualizacja statusu serwera CS2"
+            git push
+          fi
