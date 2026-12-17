@@ -482,20 +482,21 @@ function formatLastSeen(value) {
             rulesListEl.appendChild(li);
         }
 
-          function getMapBackground(mapName) {
+   function getMapBackground(mapName) {
     if (!mapName) return '';
     const cleanMapName = mapName.split('/').pop().toLowerCase();
     const parts = [
-      'https:/',
       'cdn.jsdelivr.net',
       'gh',
       'ghostcap-gaming',
       'cs2-map-images@main',
       'cs2',
+      cleanMapName,
       cleanMapName + '.png'
     ];
-    return parts.join('/');
+    return 'https://' + parts.join('/');
   }
+
 
 
         setMapBackground(CONFIG.defaultMap);
