@@ -29,8 +29,10 @@
   function getMapBackground(mapName) {
     if (!mapName) return '';
     const cleanMapName = mapName.split('/').pop().toLowerCase();
-    return `https://githubusercontent.com{cleanMapName}.png`;
+    const cdn = 'https://jsdelivr.net';
+    return cdn + cleanMapName + '.png';
   }
+
 
   // Formatowanie czasu gry (GameQ zwraca czas w sekundach w polu "time")
   function formatPlayTime(seconds) {
