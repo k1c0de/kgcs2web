@@ -28,11 +28,10 @@
 
   function getMapBackground(mapName) {
     if (!mapName) return '';
-    const cleanMapName = mapName.split('/').pop().toLowerCase();
-    const cdn = 'https://jsdelivr.net';
-    return cdn + cleanMapName + '.png';
+    const m = mapName.split('/').pop().toLowerCase();
+    const p = ['cdn.jsdelivr.net', 'gh', 'ghostcap-gaming', 'cs2-map-images@main', 'cs2', m, m + '.png'];
+    return ['https:/', ...p].join('/');
   }
-
 
   // Formatowanie czasu gry (GameQ zwraca czas w sekundach w polu "time")
   function formatPlayTime(seconds) {
