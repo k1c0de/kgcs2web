@@ -18,19 +18,73 @@
             <p class="subtitle" id="server-desc">Serwer społecznościowy PIERDOLENIE (Discord) by kaktuz.</p>
            
             <div class="players-section">
-                <div class="players-header"><span>Gracze na serwerze</span><!-- TSARVAR WIDGET -->
-<a href="https://varq.net/servers/counter-strike-2/51.83.172.143:23584" data-tsarvarServerId="522670">Serwer Kaktus Garden |OPEN TESTY</a>
-<script type="text/javascript" charset="utf-8" src="https://widget.tsarvar.com/load.js?v=2"></script>
-<script type="text/javascript">
-    (function(k){(window[k]||(window[k]=[])).push({
-        element:'*[data-tsarvarServerId="522670"]',
-        serverId:522670,
-        serverIp:'51.83.172.143',
-        serverPort:23584,
-        color:'#11111a'
-    });})('TsarvarWidgetQueue');
+                <div class="players-header"><span>Gracze na serwerze</span><div id="cs2-widget-container">
+  <div class="cs2-banner">Ładowanie statusu serwera...</div>
+</div>
+
+<script>
+(function() {
+  const apiUrl = 'https://serverproject.net';
+  const container = document.getElementById('cs2-widget-container');
+
+  async function updateServerBanner() {
+    try {
+      const response = await fetch(apiUrl);
+      if (!response.ok) throw new Error('Błąd sieci');
+      const data = await response.json();
+      renderHTML(data);
+    } catch (error) {
+      try {
+        const proxyUrl = 'https://allorigins.win' + encodeURIComponent(apiUrl);
+        const proxyRes = await fetch(proxyUrl);
+        const data = await proxyRes.json();
+        renderHTML(data);
+      } catch (proxyError) {
+        container.innerHTML = `<div class="cs2-banner">Nie udało się pobrać statusu serwera.</div>`;
+      }
+    }
+  }
+
+  function renderHTML(data) {
+    const isOnline = data.gq_online === true;
+    const ipPort = `${data.gq_address}:${data.gq_port_client}`;
+    const hostname = data.gq_hostname || 'Serwer CS2';
+    const map = data.gq_mapname || 'Brak danych';
+    const players = `${data.gq_numplayers ?? 0} / ${data.gq_maxplayers ?? 0}`;
+    const joinLink = data.gq_joinlink || `steam://connect/${ipPort}`;
+
+    container.innerHTML = `
+      <div class="cs2-banner">
+        <div class="cs2-info">
+          <div class="cs2-header">
+            <span class="status-dot ${isOnline ? '' : 'offline'}"></span>
+            <h3 class="cs2-title">${hostname}</h3>
+          </div>
+          <div class="cs2-meta">
+            <span>Status: <strong>${isOnline ? 'Online' : 'Offline'}</strong></span>
+            <span>Mapa: <strong>${map}</strong></span>
+            <span>Gracze: <strong>${players}</strong></span>
+          </div>
+        </div>
+        <div class="cs2-actions">
+          <button type="button" class="btn-ip" id="copy-ip-btn" title="Kopiuj IP">${ipPort}</button>
+          <a href="${joinLink}" class="btn-join">Połącz</a>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('copy-ip-btn').addEventListener('click', function() {
+      navigator.clipboard.writeText(ipPort);
+      this.innerText = 'Skopiowano!';
+      setTimeout(() => { this.innerText = ipPort; }, 1500);
+    });
+  }
+
+  updateServerBanner();
+  setInterval(updateServerBanner, 60000);
+})();
 </script>
-<!-- /TSARVAR WIDGET --></div>
+
                 <div class="players-list" id="players-list"><span class="empty-players">Pobieranie listy graczy...</span></div>
             </div>
             <div class="ip-box">
