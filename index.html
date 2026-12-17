@@ -17,47 +17,38 @@
             <h1 id="server-name">Kaktus Garden CS2</h1>
             <p class="subtitle" id="server-desc">Serwer społecznościowy PIERDOLENIE (Discord) by kaktuz.</p>
            
-           <div id="cs2-widget-container">
+          <div id="cs2-widget-container">
   <div class="cs2-banner">Ładowanie statusu serwera...</div>
 </div>
 
 <script>
 (function() {
-  const apiUrl = 'https://serverproject.net';
+  const localJsonUrl = './server-status.json';
   const container = document.getElementById('cs2-widget-container');
 
-  // Lista adresów do sprawdzenia po kolei (najpierw bezpośrednio, potem przez zapasowe proxy)
-  const endpoints = [
-    apiUrl,
-    'https://corsproxy.io?' + encodeURIComponent(apiUrl),
-    'https://codetabs.com' + encodeURIComponent(apiUrl)
-  ];
-
   async function updateServerBanner() {
-    for (const url of endpoints) {
-      try {
-        const response = await fetch(url);
-        if (!response.ok) continue;
-        
-        const data = await response.json();
-        // Sprawdzamy, czy odpowiedź rzeczywiście zawiera dane serwera
-        if (data && typeof data.gq_online !== 'undefined') {
-          renderHTML(data);
-          return; // Udało się pobrać i wyświetlić dane, przerywamy pętlę
-        }
-      } catch (err) {
-        // Ignorujemy błąd i przechodzimy do kolejnego adresu zapasowego
-      }
-    }
+    try {
+      // Dodajemy aktualny czas do adresu, aby ominąć cache przeglądarki
+      const response = await fetch(`${localJsonUrl}?t=${Date.now()}`);
+      if (!response.ok) throw new Error('Brak pliku statusu');
+      
+      const data = await response.json();
 
-    // Wyświetli się tylko wtedy, gdy zawiodą wszystkie 3 metody
-    container.innerHTML = `<div class="cs2-banner">Nie udało się pobrać statusu serwera.</div>`;
+      if (data && typeof data.gq_online !== 'undefined') {
+        renderHTML(data);
+      } else {
+        throw new Error('Nieprawidłowy format JSON');
+      }
+    } catch (error) {
+      console.error('Błąd widżetu CS2:', error);
+      container.innerHTML = `<div class="cs2-banner">Nie udało się wczytać statusu serwera.</div>`;
+    }
   }
 
   function renderHTML(data) {
     const isOnline = data.gq_online === true;
     const ipPort = `${data.gq_address}:${data.gq_port_client}`;
-    const hostname = data.gq_hostname || 'Serwer CS2';
+    const hostname = data.gq_hostname || 'Kaktus Garden';
     const map = data.gq_mapname || 'Brak danych';
     const players = `${data.gq_numplayers ?? 0} / ${data.gq_maxplayers ?? 0}`;
     const joinLink = data.gq_joinlink || `steam://connect/${ipPort}`;
@@ -93,6 +84,7 @@
   setInterval(updateServerBanner, 60000);
 })();
 </script>
+
 
                 <div class="players-list" id="players-list"><span class="empty-players">Pobieranie listy graczy...</span></div>
             </div>
