@@ -556,28 +556,35 @@ details.accordion[open] summary::after {
 .rank-3 { color: #cd7f32 !important; font-weight: 800; }
 
 /* === BANER SERWERA CS2 === */
-#cs2-widget-container .cs2-banner {
+#cs2-widget-container .cs2-wrapper {
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  background: linear-gradient(135deg, #141820 0%, #1e2532 100%);
   border: 1px solid #2e3846;
-  border-left: 4px solid #e69d24;
   border-radius: 8px;
-  padding: 16px 22px;
-  max-width: 100%;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  background-color: #161b24;
+}
+
+#cs2-widget-container .cs2-banner {
+  background-color: #161b24;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-left: 4px solid #e69d24;
+  padding: 18px 24px;
   color: #ffffff;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
 }
 
 #cs2-widget-container .cs2-info {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 #cs2-widget-container .cs2-header {
@@ -610,13 +617,29 @@ details.accordion[open] summary::after {
 #cs2-widget-container .cs2-meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 14px;
   font-size: 0.88rem;
-  color: #a0aab8;
+  color: #b0b8c4;
 }
 
 #cs2-widget-container .cs2-meta strong {
   color: #ffffff;
+}
+
+#cs2-widget-container .btn-players-toggle {
+  background: rgba(230, 157, 36, 0.15);
+  border: 1px solid rgba(230, 157, 36, 0.4);
+  color: #e69d24;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#cs2-widget-container .btn-players-toggle:hover {
+  background: rgba(230, 157, 36, 0.28);
 }
 
 #cs2-widget-container .cs2-actions {
@@ -626,8 +649,8 @@ details.accordion[open] summary::after {
 }
 
 #cs2-widget-container .btn-ip {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   color: #e2e8f0;
   padding: 8px 12px;
   border-radius: 6px;
@@ -638,7 +661,7 @@ details.accordion[open] summary::after {
 }
 
 #cs2-widget-container .btn-ip:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 #cs2-widget-container .btn-join {
@@ -655,4 +678,53 @@ details.accordion[open] summary::after {
 
 #cs2-widget-container .btn-join:hover {
   background: #f3ac33;
+}
+
+/* === ROZWIJANA LISTA GRACZY === */
+#cs2-widget-container .cs2-players-panel {
+  display: none;
+  background-color: #11151c;
+  border-top: 1px solid #2e3846;
+  padding: 12px 24px;
+}
+
+#cs2-widget-container .cs2-players-panel.open {
+  display: block;
+}
+
+#cs2-widget-container .cs2-players-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  color: #d1d5db;
+}
+
+#cs2-widget-container .cs2-players-table th {
+  text-align: left;
+  color: #8a94a6;
+  font-weight: 600;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #232b38;
+}
+
+#cs2-widget-container .cs2-players-table td {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+#cs2-widget-container .cs2-players-table tr:last-child td {
+  border-bottom: none;
+}
+
+#cs2-widget-container .cs2-players-table th:nth-child(2),
+#cs2-widget-container .cs2-players-table td:nth-child(2) {
+  text-align: center;
+  width: 80px;
+}
+
+#cs2-widget-container .cs2-players-table th:nth-child(3),
+#cs2-widget-container .cs2-players-table td:nth-child(3) {
+  text-align: right;
+  width: 120px;
+  color: #9ca3af;
 }
