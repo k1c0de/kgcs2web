@@ -26,12 +26,21 @@
   const localJsonUrl = './server-status.json';
   const container = document.getElementById('cs2-widget-container');
 
-  function getMapBackground(mapName) {
+    function getMapBackground(mapName) {
     if (!mapName) return '';
     const m = mapName.split('/').pop().toLowerCase();
-    const p = ['cdn.jsdelivr.net', 'gh', 'ghostcap-gaming', 'cs2-map-images@main', 'cs2', m, m + '.png'];
+    const p = [
+      'https://steamstatic.com',
+      'economy',
+      'image',
+      'csgo',
+      'maps',
+      'screenshots',
+      m + '.png'
+    ];
     return ['https:/', ...p].join('/');
   }
+
 
   // Formatowanie czasu gry (GameQ zwraca czas w sekundach w polu "time")
   function formatPlayTime(seconds) {
