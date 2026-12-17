@@ -17,8 +17,7 @@
             <h1 id="server-name">Kaktus Garden CS2</h1>
             <p class="subtitle" id="server-desc">Serwer społecznościowy PIERDOLENIE (Discord) by kaktuz.</p>
            
-            <div class="players-section">
-                <div class="players-header"><span>Gracze na serwerze</span><div id="cs2-widget-container">
+           <div id="cs2-widget-container">
   <div class="cs2-banner">Ładowanie statusu serwera...</div>
 </div>
 
@@ -27,22 +26,32 @@
   const apiUrl = 'https://serverproject.net';
   const container = document.getElementById('cs2-widget-container');
 
+  // Lista adresów do sprawdzenia po kolei (najpierw bezpośrednio, potem przez zapasowe proxy)
+  const endpoints = [
+    apiUrl,
+    'https://corsproxy.io?' + encodeURIComponent(apiUrl),
+    'https://codetabs.com' + encodeURIComponent(apiUrl)
+  ];
+
   async function updateServerBanner() {
-    try {
-      const response = await fetch(apiUrl);
-      if (!response.ok) throw new Error('Błąd sieci');
-      const data = await response.json();
-      renderHTML(data);
-    } catch (error) {
+    for (const url of endpoints) {
       try {
-        const proxyUrl = 'https://allorigins.win' + encodeURIComponent(apiUrl);
-        const proxyRes = await fetch(proxyUrl);
-        const data = await proxyRes.json();
-        renderHTML(data);
-      } catch (proxyError) {
-        container.innerHTML = `<div class="cs2-banner">Nie udało się pobrać statusu serwera.</div>`;
+        const response = await fetch(url);
+        if (!response.ok) continue;
+        
+        const data = await response.json();
+        // Sprawdzamy, czy odpowiedź rzeczywiście zawiera dane serwera
+        if (data && typeof data.gq_online !== 'undefined') {
+          renderHTML(data);
+          return; // Udało się pobrać i wyświetlić dane, przerywamy pętlę
+        }
+      } catch (err) {
+        // Ignorujemy błąd i przechodzimy do kolejnego adresu zapasowego
       }
     }
+
+    // Wyświetli się tylko wtedy, gdy zawiodą wszystkie 3 metody
+    container.innerHTML = `<div class="cs2-banner">Nie udało się pobrać statusu serwera.</div>`;
   }
 
   function renderHTML(data) {
