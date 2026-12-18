@@ -21,144 +21,19 @@
   <div class="cs2-banner">Ładowanie statusu serwera...</div>
 </div>
 
-<script>
-(function() {
-  const localJsonUrl = './server-status.json';
-  const container = document.getElementById('cs2-widget-container');
-
-    function getMapBackground(mapName) {
-    if (!mapName) return '';
-    const m = mapName.split('/').pop().toLowerCase();
-    const p = [
-      'https://steamstatic.com',
-      'economy',
-      'image',
-      'csgo',
-      'maps',
-      'screenshots',
-      m + '.png'
-    ];
-    return ['https:/', ...p].join('/');
-  }
-
-
-  // Formatowanie czasu gry (GameQ zwraca czas w sekundach w polu "time")
-  function formatPlayTime(seconds) {
-    if (!seconds || isNaN(seconds)) return '0 min';
-    const hrs = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-    return hrs > 0 ? `${hrs} godz. ${mins} min` : `${mins} min`;
-  }
-
-  // Zabezpieczenie przed znakami HTML w nickach graczy
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text || 'Bez nicku';
-    return div.innerHTML;
-  }
-
-  async function updateServerBanner() {
-    try {
-      const response = await fetch(`${localJsonUrl}?t=${Date.now()}`);
-      if (!response.ok) throw new Error('Brak pliku statusu');
-      const data = await response.json();
-
-      if (data && typeof data.gq_online !== 'undefined') {
-        renderHTML(data);
-      } else {
-        throw new Error('Nieprawidłowy format JSON');
-      }
-    } catch (error) {
-      console.error('Błąd widżetu CS2:', error);
-      container.innerHTML = `<div class="cs2-banner">Nie udało się wczytać statusu serwera.</div>`;
-    }
-  }
-
-  function renderHTML(data) {
-    const isOnline = data.gq_online === true;
-    const ipPort = `${data.gq_address}:${data.gq_port_client}`;
-    const hostname = data.gq_hostname || 'Kaktus Garden';
-    const map = data.gq_mapname || 'Brak danych';
-    const playersCount = `${data.gq_numplayers ?? 0} / ${data.gq_maxplayers ?? 0}`;
-    const joinLink = data.gq_joinlink || `steam://connect/${ipPort}`;
-    const mapBgUrl = getMapBackground(map);
-    const playersList = Array.isArray(data.players) ? data.players : [];
-
-    // Zapamiętujemy, czy lista była rozwinięta przed odświeżeniem danych
-    const wasExpanded = document.getElementById('cs2-players-panel')?.classList.contains('open');
-
-    const bgStyle = mapBgUrl
-      ? `background-image: linear-gradient(90deg, rgba(16, 20, 28, 0.94) 0%, rgba(20, 25, 35, 0.78) 55%, rgba(16, 20, 28, 0.88) 100%), url('${mapBgUrl}');`
-      : '';
-
-    const playersRows = playersList.map(p => `
-      <tr>
-        <td class="p-name">${escapeHtml(p.name)}</td>
-        <td class="p-score">${p.score ?? 0}</td>
-        <td class="p-time">${formatPlayTime(p.time)}</td>
-      </tr>
-    `).join('');
-
-    container.innerHTML = `
-      <div class="cs2-wrapper">
-        <div class="cs2-banner" style="${bgStyle}">
-          <div class="cs2-info">
-            <div class="cs2-header">
-              <span class="status-dot ${isOnline ? '' : 'offline'}"></span>
-              <h3 class="cs2-title">${escapeHtml(hostname)}</h3>
-            </div>
-            <div class="cs2-meta">
-              <span>Status: <strong>${isOnline ? 'Online' : 'Offline'}</strong></span>
-              <span>Mapa: <strong>${escapeHtml(map)}</strong></span>
-              <span>Gracze: <strong>${playersCount}</strong></span>
-              ${playersList.length > 0 ? `<button type="button" class="btn-players-toggle" id="toggle-players-btn">${wasExpanded ? 'Ukryj graczy ▲' : 'Pokaż graczy ▼'}</button>` : ''}
-            </div>
-          </div>
-          <div class="cs2-actions">
-            <button type="button" class="btn-ip" id="copy-ip-btn" title="Kopiuj IP">${ipPort}</button>
-            <a href="${joinLink}" class="btn-join">Połącz</a>
-          </div>
-        </div>
-
-        ${playersList.length > 0 ? `
-          <div id="cs2-players-panel" class="cs2-players-panel ${wasExpanded ? 'open' : ''}">
-            <table class="cs2-players-table">
-              <thead>
-                <tr>
-                  <th>Gracz</th>
-                  <th>Wynik</th>
-                  <th>Czas gry</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${playersRows}
-              </tbody>
-            </table>
-          </div>
-        ` : ''}
-      </div>
-    `;
-
-    document.getElementById('copy-ip-btn').addEventListener('click', function() {
-      navigator.clipboard.writeText(ipPort);
-      this.innerText = 'Skopiowano!';
-      setTimeout(() => { this.innerText = ipPort; }, 1500);
-    });
-
-    const toggleBtn = document.getElementById('toggle-players-btn');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', function() {
-        const panel = document.getElementById('cs2-players-panel');
-        const isOpen = panel.classList.toggle('open');
-        this.innerText = isOpen ? 'Ukryj graczy ▲' : 'Pokaż graczy ▼';
-      });
-    }
-  }
-
-  updateServerBanner();
-  setInterval(updateServerBanner, 60000);
-})();
+<!-- TSARVAR WIDGET -->
+<a href="https://varq.net" data-tsarvarServerId="522670">Serwer Kaktus Garden |OPEN TESTY</a>
+<script type="text/javascript" charset="utf-8" src="https://tsarvar.com"></script>
+<script type="text/javascript">
+    (function(k){(window[k]||(window[k]=[])).push({
+        element:'*[data-tsarvarServerId="522670"]',
+        serverId:522670,
+        serverIp:'51.83.172.143',
+        serverPort:23584,
+        color:'#11111a'
+    });})('TsarvarWidgetQueue');
 </script>
+<!-- /TSARVAR WIDGET -->
 
 
                 <div class="players-list" id="players-list"><span class="empty-players">Kliknij w adres ip zeby skopiowac badz kliknij dołącz</span></div>
